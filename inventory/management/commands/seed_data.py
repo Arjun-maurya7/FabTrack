@@ -99,7 +99,7 @@ class Command(BaseCommand):
                 username=username,
                 defaults={
                     "role": role,
-                    "email": f"{username}@inventory.local",
+                    "email": f"{username}@fabtrack.local",
                     "is_staff": is_super,
                     "is_superuser": is_super,
                     "first_name": username.capitalize(),

@@ -23,6 +23,6 @@ if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATICFILES_DIRS[0])
 
 # Branding for the Django admin
-admin.site.site_header = "Inventory Management Administration"
-admin.site.site_title = "Inventory Admin"
+admin.site.site_header = "FabTrack Administration"
+admin.site.site_title = "FabTrack Admin"
 admin.site.index_title = "Operations Console"

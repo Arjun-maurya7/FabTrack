@@ -1,15 +1,20 @@
-# Inventory Management Dashboard
+# FabTrack — Inventory & Production Management
 
-A production-ready inventory management system for small-to-medium businesses,
-built with **Django**, **PostgreSQL**, **Tailwind CSS**, **Chart.js** and
-**Django REST Framework**. It tracks products, stock movements, suppliers,
-purchase orders, and produces dashboards and exportable reports — all behind a
-role-based access control system.
+FabTrack is a full-stack inventory and light manufacturing application built with
+**Django**, **Django REST Framework**, **PostgreSQL**, **Tailwind CSS**, and
+**Chart.js**. It brings product and supplier records, stock control, purchase orders,
+production work orders, audit history, dashboards, reports, and exports into one
+role-based application.
 
-> **Python / Django compatibility:** This project ships pinned for **Python 3.14**,
-> which requires **Django 6.0** and **DRF 3.17** (earlier Django versions crash on
-> Python 3.14 inside the template engine). On Python 3.12 / 3.13 you may instead pin
-> Django 5.1 / DRF 3.15 — see the comments in [`requirements.txt`](requirements.txt).
+**Created by [Arjun Maurya](https://github.com/Arjun-maurya7)** ·
+[Portfolio](https://arjun-maury-portfolio.vercel.app)
+
+The project demonstrates domain-based Django app design, transactional inventory
+updates, role-based access control, a REST API, and a containerized deployment path.
+
+> **Python / Django compatibility:** The pinned dependencies target **Python 3.12 or
+> newer** and use **Django 6.0** with **Django REST Framework 3.17**. See
+> [`requirements.txt`](requirements.txt) for the exact versions.
 
 ---
 
@@ -22,11 +27,14 @@ role-based access control system.
 6. [Roles & Permissions](#roles--permissions)
 7. [Quick Start (Local)](#quick-start-local)
 8. [Running with Docker](#running-with-docker)
-9. [REST API](#rest-api)
-10. [Reports & Exports](#reports--exports)
-11. [Testing](#testing)
-12. [Production Deployment (Ubuntu + Nginx + Gunicorn)](#production-deployment-ubuntu--nginx--gunicorn)
-13. [Configuration Reference](#configuration-reference)
+9. [Frontend (Tailwind CSS)](#frontend-tailwind-css)
+10. [REST API](#rest-api)
+11. [Reports & Exports](#reports--exports)
+12. [Production / Work Orders](#production--work-orders-swo)
+13. [Testing](#testing)
+14. [Production Deployment (Ubuntu + Nginx + Gunicorn)](#production-deployment-ubuntu--nginx--gunicorn)
+15. [Configuration Reference](#configuration-reference)
+16. [License](#license)
 
 ---
 
@@ -103,7 +111,7 @@ Browser ──► Django views (HTML, Tailwind + Alpine.js templates)
 ## Project Structure
 
 ```
-inventory_management/
+FabTrack/
 ├── config/             # settings, root urls, wsgi/asgi
 ├── accounts/           # custom User + 7 roles, auth, profile, RBAC mixins
 ├── products/           # Category & Product (CRUD, search, filters, reserved/available)
@@ -209,7 +217,8 @@ Log), no writes anywhere (UI or API). Enforcement: `accounts/permissions.py`
 
 ```bash
 # 1. Clone & enter
-cd inventory_management
+git clone https://github.com/Arjun-maurya7/FabTrack.git
+cd FabTrack
 
 # 2. Virtual env
 python -m venv .venv
@@ -230,7 +239,7 @@ python manage.py createsuperuser     # optional, your own admin
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/> and log in:
+Open <http://127.0.0.1:8000/> and log in with a seeded demo account:
 
 | User         | Password      | Role             |
 |--------------|---------------|------------------|
@@ -242,15 +251,19 @@ Open <http://127.0.0.1:8000/> and log in:
 | `supervisor` | `password123` | Floor Supervisor |
 | `technician` | `password123` | Technician       |
 
-`seed_data` also creates a sample Bill of Materials and a draft work order
+`seed_data` creates demo accounts with the shared password shown above, a sample
+Bill of Materials, and a draft work order
 (`SWO-2026-001`) so you can try the production flow immediately. For extra
 time-spread history (useful for the report date filters), run
 `python manage.py seed_history`.
 
+These demo credentials are for local development only. Change or remove them before
+making an instance accessible to other users.
+
 #### Database choice
 
-- **SQLite (default).** The shipped `.env` sets `DB_ENGINE=sqlite`, so the steps above
-  work with zero database setup.
+- **SQLite (default for local development).** Copying `.env.example` sets
+  `DB_ENGINE=sqlite`, so the steps above work with zero database setup.
 - **PostgreSQL.** In `.env`, set `DB_ENGINE=postgresql` and the `DB_NAME` / `DB_USER` /
   `DB_PASSWORD` / `DB_HOST` / `DB_PORT` values, create the database, then re-run
   `migrate` and `seed_data`:
@@ -276,7 +289,7 @@ The compose stack runs **PostgreSQL + Gunicorn (web) + Nginx**, runs migrations,
 collects static, and seeds demo data automatically.
 
 ```bash
-cp .env.example .env        # set a real SECRET_KEY; DEBUG=False for prod-like
+cp .env.example .env        # replace SECRET_KEY before sharing the instance
 docker compose up --build
 ```
 
@@ -284,6 +297,10 @@ docker compose up --build
 - App direct (Gunicorn): <http://localhost:8000/>
 
 To disable auto-seeding, set `SEED_DATA: "false"` on the `web` service.
+The compose file explicitly selects PostgreSQL for the web container, even though the
+local `.env.example` defaults to SQLite.
+This compose setup is intended for development. Before deploying it for real users,
+disable demo seeding and configure a strong secret key, production email, and HTTPS.
 
 ---
 
@@ -415,17 +432,18 @@ low-stock detection, purchase total calculation, and idempotent stock receiving.
 sudo apt update && sudo apt install -y python3-venv python3-pip postgresql nginx
 
 # 2. Code + venv
-sudo mkdir -p /var/www/inventory_management
-sudo chown $USER:$USER /var/www/inventory_management
-cd /var/www/inventory_management
-git clone <your-repo> .            # or copy the project here
+sudo mkdir -p /var/www/fabtrack
+sudo chown $USER:$USER /var/www/fabtrack
+cd /var/www/fabtrack
+git clone https://github.com/Arjun-maurya7/FabTrack.git .
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 
 # 3. Configure
 cp .env.example .env
-#   set DEBUG=False, a strong SECRET_KEY, ALLOWED_HOSTS=your-domain.com,
-#   and the production DB_* credentials.
+#   set DB_ENGINE=postgresql, DEBUG=False, a strong SECRET_KEY,
+#   ALLOWED_HOSTS=your-domain.com, production DB_* credentials, and real EMAIL_*
+#   / COMPANY_* values.
 
 # 4. Database (see Quick Start step 5), then:
 python manage.py migrate
@@ -433,13 +451,13 @@ python manage.py collectstatic --noinput
 python manage.py createsuperuser
 
 # 5. Gunicorn via systemd
-sudo cp deploy/gunicorn.service /etc/systemd/system/inventory.service
+sudo cp deploy/gunicorn.service /etc/systemd/system/fabtrack.service
 sudo systemctl daemon-reload
-sudo systemctl enable --now inventory
+sudo systemctl enable --now fabtrack
 
 # 6. Nginx
-sudo cp deploy/nginx-bare-metal.conf /etc/nginx/sites-available/inventory
-sudo ln -s /etc/nginx/sites-available/inventory /etc/nginx/sites-enabled/
+sudo cp deploy/nginx-bare-metal.conf /etc/nginx/sites-available/fabtrack
+sudo ln -s /etc/nginx/sites-available/fabtrack /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl restart nginx
 
 # 7. HTTPS (recommended)
@@ -453,7 +471,7 @@ SSL redirect and other hardening (see `config/settings.py`).
 ### Migration strategy
 - Migrations are committed per app under `<app>/migrations/`.
 - Deploy flow: pull code → `pip install -r requirements.txt` → `python manage.py migrate`
-  → `collectstatic` → restart Gunicorn (`sudo systemctl restart inventory`).
+  → `collectstatic` → restart Gunicorn (`sudo systemctl restart fabtrack`).
 - For zero-downtime, run `migrate` before restarting workers; keep migrations
   backwards-compatible (add columns nullable first, backfill, then enforce).
 
@@ -468,7 +486,7 @@ All configuration is environment-driven (`.env`). Key variables:
 | `SECRET_KEY` | dev key | **Set a strong value in production.** |
 | `DEBUG` | `True` | Toggle debug + auto-hardening when False |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated hosts |
-| `DB_ENGINE` | `postgresql` | Set `sqlite` for a zero-setup trial |
+| `DB_ENGINE` | `sqlite` in `.env.example` | Use `postgresql` with the Docker stack or a PostgreSQL server |
 | `DB_NAME/USER/PASSWORD/HOST/PORT` | — | PostgreSQL connection |
 | `EMAIL_*` | — | SMTP for password reset (console backend when DEBUG) |
 | `LOW_STOCK_GLOBAL_THRESHOLD` | `10` | Fallback low-stock threshold |
@@ -480,4 +498,5 @@ All configuration is environment-driven (`.env`). Key variables:
 
 ## License
 
-Provided as a reference implementation — adapt freely for your business.
+No license file is included, so reuse terms have not been granted by this repository.
+Contact [Arjun Maurya](https://github.com/Arjun-maurya7) to discuss reuse.

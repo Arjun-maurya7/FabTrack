@@ -1,4 +1,4 @@
-"""WSGI config for the Inventory Management project."""
+"""WSGI config for FabTrack."""
 import os
 
 from django.core.wsgi import get_wsgi_application

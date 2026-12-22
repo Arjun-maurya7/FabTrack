@@ -1,5 +1,5 @@
 """
-Django settings for the Inventory Management project.
+Django settings for FabTrack.
 
 Configuration is environment-driven via a `.env` file (see `.env.example`).
 Tested with Django 6.0, Python 3.12+ (incl. 3.14), PostgreSQL.
@@ -202,7 +202,7 @@ EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "no-reply@inventory.local")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "FabTrack <no-reply@fabtrack.local>")
 
 # ---------------------------------------------------------------------------
 # Business rules
@@ -210,9 +210,9 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "no-reply@inventory.local")
 LOW_STOCK_GLOBAL_THRESHOLD = int(os.getenv("LOW_STOCK_GLOBAL_THRESHOLD", "10"))
 
 # Company identity used on printed documents (purchase order / invoice PDFs).
-COMPANY_NAME = os.getenv("COMPANY_NAME", "Inventory Management")
+COMPANY_NAME = os.getenv("COMPANY_NAME", "FabTrack")
 COMPANY_ADDRESS = os.getenv("COMPANY_ADDRESS", "123 Business Park, Your City")
-COMPANY_EMAIL = os.getenv("COMPANY_EMAIL", "purchasing@inventory.local")
+COMPANY_EMAIL = os.getenv("COMPANY_EMAIL", "purchasing@fabtrack.local")
 COMPANY_PHONE = os.getenv("COMPANY_PHONE", "+00 000 000 0000")
 COMPANY_TAX_ID = os.getenv("COMPANY_TAX_ID", "")
 CURRENCY_SYMBOL = os.getenv("CURRENCY_SYMBOL", "")

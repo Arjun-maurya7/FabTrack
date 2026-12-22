@@ -43,7 +43,7 @@ def build_purchase_pdf(order) -> bytes:
     el = []
 
     # --- Header: company (left) + document title (right) ------------------
-    company = getattr(settings, "COMPANY_NAME", "Inventory Management")
+    company = getattr(settings, "COMPANY_NAME", "FabTrack")
     company_block = [
         Paragraph(company, h_company),
         Paragraph(getattr(settings, "COMPANY_ADDRESS", ""), muted),

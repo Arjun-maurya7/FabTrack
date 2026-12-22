@@ -1,17 +1,17 @@
 # systemd unit for Gunicorn (Ubuntu bare-metal deployment)
-# Place at /etc/systemd/system/inventory.service
+# Place at /etc/systemd/system/fabtrack.service
 [Unit]
-Description=Inventory Management Gunicorn daemon
+Description=FabTrack Gunicorn service
 After=network.target postgresql.service
 
 [Service]
 User=www-data
 Group=www-data
-WorkingDirectory=/var/www/inventory_management
-EnvironmentFile=/var/www/inventory_management/.env
-ExecStart=/var/www/inventory_management/.venv/bin/gunicorn \
+WorkingDirectory=/var/www/fabtrack
+EnvironmentFile=/var/www/fabtrack/.env
+ExecStart=/var/www/fabtrack/.venv/bin/gunicorn \
     --workers 3 \
-    --bind unix:/run/inventory.sock \
+    --bind unix:/run/fabtrack.sock \
     --timeout 120 \
     config.wsgi:application
 Restart=always

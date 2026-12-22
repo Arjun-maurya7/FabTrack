@@ -20,6 +20,7 @@ services:
     env_file: .env
     environment:
       DB_HOST: db
+      DB_ENGINE: postgresql
       SEED_DATA: "true"
     volumes:
       - media_data:/app/media

@@ -1,4 +1,4 @@
-"""ASGI config for the Inventory Management project."""
+"""ASGI config for FabTrack."""
 import os
 
 from django.core.asgi import get_asgi_application
